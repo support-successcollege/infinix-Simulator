@@ -7,14 +7,83 @@
 import { useState, useMemo } from "react";
 import { useApp, TrainingMode, QuestionFilters } from "@/contexts/AppContext";
 import { EMPTY_FILTERS, buildFacets, filterQuestions, toQuizQuestions, type Facet } from "@/lib/questionBank";
-import { CheckCircle2, ChevronRight, ChevronLeft, Search, Play, X, FlaskConical, Hash, SlidersHorizontal, Repeat2 } from "lucide-react";
+import {
+  BookOpen,
+  Calculator,
+  ChartColumn,
+  CheckCircle2,
+  ChevronRight,
+  ChevronLeft,
+  FlaskConical,
+  GraduationCap,
+  Hash,
+  Play,
+  Repeat2,
+  RotateCcw,
+  Scale,
+  Search,
+  Shield,
+  SlidersHorizontal,
+  Target,
+  TrendingUp,
+  X,
+  type LucideIcon,
+} from "lucide-react";
 import { toast } from "sonner";
 
-const TRAINING_MODES: { id: TrainingMode; label: string; desc: string; icon: string }[] = [
-  { id: "quick", label: "תרגול", desc: "שאלות מהנושאים שבוחרים, עם הסבר אחרי כל שאלה", icon: "📘" },
-  { id: "full", label: "סבב מעורב", desc: "שאלות מכל הנושאים, שעון לכל שאלה", icon: "🎯" },
-  { id: "mistakes", label: "חזרה על טעויות", desc: "תרגל שאלות שטעית בהן", icon: "🔄" },
+const TRAINING_MODES: { id: TrainingMode; label: string; desc: string; icon: LucideIcon }[] = [
+  { id: "quick", label: "תרגול", desc: "שאלות מהנושאים שבוחרים, עם הסבר אחרי כל שאלה", icon: BookOpen },
+  { id: "full", label: "סבב מעורב", desc: "שאלות מכל הנושאים, שעון לכל שאלה", icon: Target },
+  { id: "mistakes", label: "חזרה על טעויות", desc: "תרגל שאלות שטעית בהן", icon: RotateCcw },
 ];
+
+/** Topic glyphs. The bank still stores an emoji; this screen draws Lucide. */
+const ARENA_ICON_BY_NAME: Record<string, LucideIcon> = {
+  "דיני ניירות ערך ואתיקה מקצועית": Scale,
+  "חשבונאות": Calculator,
+  "כלכלה": TrendingUp,
+  "מקצועית א": GraduationCap,
+  "סטטיסטיקה ומימון": ChartColumn,
+  "אתיקה": Scale,
+  "ביטוח": Shield,
+};
+
+const ARENA_ICON_BY_EMOJI: Record<string, LucideIcon> = {
+  "📘": BookOpen,
+  "📈": TrendingUp,
+  "🎓": GraduationCap,
+  "📊": ChartColumn,
+  "🧮": Calculator,
+  "🎯": Target,
+  "🛡": Shield,
+  "🔄": RotateCcw,
+};
+
+function practiceArenaIcon(name: string, stored: string): LucideIcon {
+  if (ARENA_ICON_BY_NAME[name]) return ARENA_ICON_BY_NAME[name];
+  const key = stored.replace(/\uFE0F/g, "").trim();
+  return ARENA_ICON_BY_EMOJI[key] ?? BookOpen;
+}
+
+/** Same stroke language as the rest of the app. Selected cards inherit the ink. */
+function PracticeGlyph({
+  icon: Icon,
+  selected = false,
+  size = 22,
+}: {
+  icon: LucideIcon;
+  selected?: boolean;
+  size?: number;
+}) {
+  return (
+    <Icon
+      size={size}
+      aria-hidden="true"
+      className="flex-shrink-0"
+      style={{ color: selected ? "currentColor" : "var(--accent)" }}
+    />
+  );
+}
 
 const QUESTION_COUNTS = [5, 10, 15, 20, 30];
 const TIME_OPTIONS = [
@@ -258,7 +327,7 @@ function Step1Settings({ config, setConfig }: {
                 aria-pressed={isSelected}
                 className={`arena-card w-full flex items-start gap-3 ${isSelected ? "selected" : ""}`}
               >
-                <span className="text-2xl leading-none" aria-hidden="true">{mode.icon}</span>
+                <PracticeGlyph icon={mode.icon} selected={isSelected} size={22} />
                 <div className="flex-1">
                   <div className="t-heading">{mode.label}</div>
                   <div
@@ -411,7 +480,7 @@ function Step2Arena({ arenas, allArenas, selectedId, search, setSearch, onSelect
                 aria-pressed={isSelected}
               >
                 <div className="flex items-start justify-between gap-2 mb-2">
-                  <span className="text-xl leading-none" aria-hidden="true">{arena.icon}</span>
+                  <PracticeGlyph icon={practiceArenaIcon(arena.name, arena.icon)} selected={isSelected} size={20} />
                   {hasSoleLeader && arena.questionCount === maxQuestions && !isSelected && (
                     <span className="badge-pill" style={{ color: "var(--accent)" }}>מוביל</span>
                   )}
